@@ -412,8 +412,17 @@ static void parsePrecedence(Precedence precedence);
 //< Compiling Expressions forward-declarations
 //> Global Variables identifier-constant
 static uint8_t identifierConstant(Token* name) {
-  return makeConstant(OBJ_VAL(copyString(name->start,
-                                         name->length)));
+  ObjString* string = copyString(name->start, name->length);
+  Chunk* chunk = currentChunk();
+
+  for (int i = 0; i < chunk->constants.count; i++) {
+    Value value = chunk->constants.values[i];
+    if (IS_STRING(value) && AS_STRING(value) == string) {
+      return (uint8_t)i;
+    }
+  }
+
+  return makeConstant(OBJ_VAL(string));
 }
 //< Global Variables identifier-constant
 //> Local Variables identifiers-equal
